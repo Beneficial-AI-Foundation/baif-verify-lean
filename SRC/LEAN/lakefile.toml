@@ -1,24 +1,24 @@
 name = "ididitfirst"
-defaultTargets = ["Checker", "CheckerProofs", "Shell", "baif-verify-lean"]
+defaultTargets = ["CODE", "SPEC", "PROOF", "baif-verify-lean"]
 
-# Mathlib v4.35.0 is used only by the proofs.
+# Mathlib v4.36.0 is used only by the proofs.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
-name = "Checker"
-globs = ["Checker", "Checker.+"]
-
-[[lean_lib]]
-name = "CheckerProofs"
-globs = ["CheckerProofs", "CheckerProofs.+"]
-
-[[lean_lib]]
-name = "Shell"
-roots = ["Shell.Native"]
+name = "CODE"
+roots = ["CODE.Checker", "CODE.Shell.Native"]
 
 [[lean_exe]]
 name = "baif-verify-lean"
-root = "Shell.Main"
+root = "CODE.Shell.Main"
+
+[[lean_lib]]
+name = "SPEC"
+globs = ["SPEC.Checker.+"]
+
+[[lean_lib]]
+name = "PROOF"
+globs = ["PROOF.+"]

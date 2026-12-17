@@ -16,13 +16,16 @@ src=$work/src
 dist=$work/$app
 mkdir -p "$src" "$dist/notices"
 
-# In a fresh directory keep the executable target and its two libraries.
+# In a fresh directory keep the executable target and its implementation library.
 # Drop the proof-only Mathlib requirement before Lake reads any config.
 # No installed packages or previously compiled modules are copied.
-cp -R SRC/LEAN/Checker SRC/LEAN/Shell SRC/LEAN/lean-toolchain "$src/"
-sed -e '/^\[\[require\]\]/,/^$/d' -e '/^\[\[lean_lib\]\]$/N; /\nname = "CheckerProofs"$/,/^$/d' \
-    -e 's/^defaultTargets = .*/defaultTargets = ["baif-verify-lean"]/' \
+cp -R SRC/LEAN/CODE SRC/LEAN/lean-toolchain "$src/"
+# Read the CODE and executable stanzas from the project's blank-line-separated tables.
+awk 'BEGIN { RS = ""; ORS = "\n\n" }
+     NR == 1 { sub(/\ndefaultTargets = .*/, ""); print }
+     /^\[\[lean_lib\]\]\nname = "CODE"/ || /^\[\[lean_exe\]\]/ { print }' \
     SRC/LEAN/lakefile.toml > "$src/lakefile.toml"
+CHECKER_STAGE="$src" "$lean/bin/lean" SRC/packaging/linux/Guard.lean
 (
     cd "$src"
     "$lean/bin/lake" --no-cache build "$app"
@@ -42,7 +45,7 @@ sed -e '/^\[\[require\]\]/,/^$/d' -e '/^\[\[lean_lib\]\]$/N; /\nname = "CheckerP
 )
 install -m 644 LICENSE README.md THIRD_PARTY_NOTICES.md "$dist/"
 install -m 644 notices/* "$dist/notices/"
-install -m 644 SRC/LEAN/CheckerProofs/Fips202/LICENSE.txt "$dist/notices/SymCrypt-MIT.txt"
+install -m 644 SRC/LEAN/PROOF/CheckerProofs/Fips202/LICENSE.txt "$dist/notices/SymCrypt-MIT.txt"
 tar --sort=name --format=gnu --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 \
     --numeric-owner -C "$work" -cf "$work/package.tar" "$app"
 gzip -n -9 -c "$work/package.tar" > "$out/$app-linux-x86_64.tar.gz"

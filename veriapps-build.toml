@@ -1,9 +1,9 @@
 [app]
 slug = "baif-verify-lean"
 # VeriLib selects this Linux archive by the toolchain key below.
-# https://releases.lean-lang.org/lean4/v4.35.0/lean-4.35.0-linux.tar.zst
-# SHA-256 7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d
-lean_toolchain = "leanprover/lean4:v4.35.0"
+# https://releases.lean-lang.org/lean4/v4.36.0/lean-4.36.0-linux.tar.zst
+# SHA-256 2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb
+lean_toolchain = "leanprover/lean4:v4.36.0"
 platform = "linux/amd64"
 output = "baif-verify-lean-linux-x86_64.tar.gz"
 reproducible = true
@@ -14,7 +14,7 @@ steps = ["sh SRC/packaging/linux/build.sh /opt/lean /deps /out"]
 
 [lean]
 src_dir = "SRC/LEAN"
-exe_root = "Shell.Main"
+exe_root = "CODE.Shell.Main"
 
 # VeriLib needs one pinned source even for a build with no source dependencies.
 # This archive is unused. Mathlib is needed only to check the proofs.

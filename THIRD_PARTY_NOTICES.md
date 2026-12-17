@@ -5,7 +5,7 @@ terms belong to other projects.
 
 ## Linux download
 
-* [Lean 4.35.0](https://github.com/leanprover/lean4/releases/tag/v4.35.0)
+* [Lean 4.36.0](https://github.com/leanprover/lean4/releases/tag/v4.36.0)
   includes the runtime and standard library. Copyright Microsoft Corporation
   and contributors. See `notices/Lean-Apache-2.0.txt`. The release's own
   list of bundled software is in `notices/Lean-bundled.txt`. It includes the
@@ -23,14 +23,14 @@ terms belong to other projects.
 
 ## Proofs
 
-* [Mathlib](https://github.com/leanprover-community/mathlib4/tree/v4.35.0)
+* [Mathlib](https://github.com/leanprover-community/mathlib4/tree/v4.36.0)
   and its dependencies are used to check proofs. The source manifest pins
   them. See `notices/Mathlib-Apache-2.0.txt`.
 * The Lean FIPS 202 specification comes from
   [Microsoft SymCrypt](https://github.com/microsoft/SymCrypt/tree/c2e575ace0ea4b6b7a4184c1f19b81d1d5b2b5be/SymCRust/lean/Spec).
   Copyright (c) Microsoft Corporation. All rights reserved. The two source
   headers describe the changes. The MIT licence is in
-  `SRC/LEAN/CheckerProofs/Fips202/LICENSE.txt` in the source and
+  `SRC/LEAN/PROOF/CheckerProofs/Fips202/LICENSE.txt` in the source and
   `notices/SymCrypt-MIT.txt` in the download.
 * Twenty prime factors used as hints in the primality certificates also
   occur in `WellKnownPrime/Data.lean` in Beneficial-AI-Foundation/well-known-primes

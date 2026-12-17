@@ -37,7 +37,9 @@ echo "$?"
 ```
 
 For Sepolia, try Tenderly next with `--rpc https://sepolia.gateway.tenderly.co`.
-`unavailable` with `pruned` means this node no longer has that old data: try another node.
+If you see `unavailable` with `pruned`, the node returned no receipt during
+the final check. That reply alone cannot tell you whether it ever stored
+the receipt or why it is missing. Retry later or ask another trusted node.
 
 Replace the file names and use a provider on the network in the evidence.
 The node must accept Ethereum JSON-RPC
@@ -52,6 +54,10 @@ fingerprint and the secret value used to hide it on the chain.
   of `--pdf`. Omit both to check the record alone. Empty values such as
   `--pdf ""` or `--sha256=` give a usage error and exit 2 before the
   command reads a file or contacts a node. A later value cannot fix one.
+  The selected fingerprint must decode to 32 bytes. Uppercase and lowercase
+  hexadecimal digits and spaces between complete byte pairs are accepted.
+  After reading the evidence JSON the command rejects malformed, short,
+  long or whitespace-only fingerprints with exit 2 before any node request.
 * Add `--signers signers.json` for a trusted copy of the network's signer
   history. This checks when the sender became active. It ignores retirement
   dates. An empty path or JSON `null` stops the check. The command cannot
@@ -62,6 +68,8 @@ fingerprint and the secret value used to hide it on the chain.
   before and 64 after the stated block. Set `--search-back` and
   `--search-ahead` from 0 to 7200 each. Large searches can take time
   and memory. The node may need to serve old receipts and full blocks.
+  Early reports use the decoded fields, so `packageKind` and
+  `inclusion.block_number` can appear together.
 
 ## Read the result
 
@@ -95,50 +103,105 @@ A node that lies consistently can mislead the checker.
 
 ## What the proofs cover
 
-The Lean proofs concern the checker's own decision code. **The website is
-unverified.** The eight claims in the source file `SRC/LEAN/SPEC/Challenge.lean`
-cover confirmation, PDF comparison, the recorded time, the signed
-transaction, agreement with final evidence, signer start dates, evidence
-and option handling, and specific provider failures.
+The eleven [claims](SRC/LEAN/SPEC/Challenge.lean) describe decisions the
+checker makes given its inputs. **The website is unverified.** The diagram
+shows where the checker depends on software and information outside the
+proved decisions.
+
+```text
+Your files, clock, options          Your chosen Ethereum node
+             |                              |
+             v                              v
+    Native shell and OS               curl and TLS
+             |                              |
+             +---- bytes, time, hash, replies
+                            |
+                            v
+          +-------------------------------------+
+          | Lean checker                        |
+          | Read evidence and check transaction |
+          | Compare fingerprints and replies    |
+          | Choose report, time and exit code   |
+          +-------------------------------------+
+                            |
+                            v
+              Native shell writes the report
+              and returns the planned exit code
+```
+
+| Topic | What the claims cover |
+| --- | --- |
+| [Confirmation](SRC/LEAN/SPEC/Challenge/Correctness/Confirmation.lean) | When a report confirms, when the planned 32-bit exit code is zero and when a completed check returns its report. |
+| [Evidence](SRC/LEAN/SPEC/Challenge/Correctness/Evidence.lean) | Evidence bytes and empty options, PDF and supplied fingerprint comparisons, signed transaction, agreement with final evidence and signer start dates. |
+| [Provider](SRC/LEAN/SPEC/Challenge/Correctness/Provider.lean) | The recorded time, missing data and which bad replies stop further questions. |
 
 * The checker recomputes the commitment from the fingerprint and secret,
   checks the signature and looks for a successful receipt and matching
-  block. The node must report finality covering that block both before
-  and after the check. The checker trusts the node for the chain, time
-  and finality. It does not run Ethereum consensus.
-* The claims import `Checker.CommandFacts` and share the program's
-  definitions, including the parser and rules for conflicting replies.
-  Read those definitions with the claims. The library proves the same
-  statements in `Checker.Guarantees`. The Challenge does not import it.
-* The recorded examples and comparisons with Python run in the main
-  repository. They use made-up records. Agreement on every input is
-  unproved. SHA-256 is tested against known answers. Hashing in chunks
-  is proved equivalent to hashing the bytes together.
-* Trust SHA-256, Keccak-256 and ECDSA. The proofs use a transcription of
-  the Keccak specification and mathematical definitions of the signature
-  curve. They do not establish the security of the cryptography.
-* Trust the Lean kernel, compiler and runtime, the build tools, operating
-  system, clock, curl and TLS. The native shell supplies bytes, digests
-  and replies and prints the result. That input and output is tested.
-  No proof guarantees a time or memory limit.
+  block. The node must report finality covering that block before and
+  after the check. You trust the node for the chain, time and finality.
+  The checker does not run Ethereum consensus.
+* You rely on SHA-256 and Keccak-256 for fingerprints and ECDSA for
+  signatures. The proofs use a transcription of the Keccak specification
+  and mathematical definitions of the signature curve. They do not
+  establish the security of the cryptography.
+* The native shell supplies bytes, file digests, time and replies. The
+  report and exit claims assume successful input and output where required.
+  Trust the Lean kernel, compiler, runtime, build tools, operating system,
+  curl and TLS. No proof guarantees a time or memory limit.
 
-## Build from source
+## Review and build
 
-With Git and elan installed, run these commands from the repository
-root. The first build needs the Lean 4.35.0 toolchain, the pinned
-Mathlib packages and their compiled files. Fetching these needs network
-access unless they are already available.
+The executable uses [CODE](SRC/LEAN/CODE) alone. The shared definitions and
+[eleven statements](SRC/LEAN/SPEC/Checker/Guarantees.lean) in `SPEC` import
+only implementation and specification modules. The corresponding
+[proofs](SRC/LEAN/PROOF/Guarantees.lean) and supporting lemmas live in
+`PROOF`. Only the separate Challenge declarations use `sorry`. They repeat
+the statements so an independent checker can compare them with the proofs.
+They are outside all three Lake libraries.
+
+With Git and elan installed, run the following from the repository root.
+The first build needs Lean 4.36.0, the pinned Mathlib dependencies and their
+compiled files. Fetching these requires network access unless cached.
 
 ```sh
-cd SRC/LEAN
-lake exe cache get
-lake build
-lake env lean -R SPEC SPEC/Challenge.lean
-.lake/build/bin/baif-verify-lean --help
+(cd SRC/LEAN && lake exe cache get && lake build)
+sh SRC/TEST/check-proofs.sh
+sh SRC/TEST/guard.sh
+python3 SRC/TEST/test_cli.py
 ```
 
-The Linux packaging script builds just the command with an installed
-Lean toolchain. It needs no Mathlib.
+The proof check compares the statements in separate Lean processes and
+checks the axioms used by every proof. Expect placeholder warnings only
+when checking the Challenge. The [CLI tests](SRC/TEST/test_cli.py) use
+Python 3, curl, a [fixed fixture](SRC/TEST/fixture.json) and a local
+server. They exercise all ten outcomes without a live Ethereum node.
+See the [changelog](SRC/DOC/CHANGELOG.md) for changes to earlier behavior.
+
+### Linux release checks
+
+The [packaging script](SRC/packaging/linux/build.sh) needs the unpacked
+Linux toolchain and the system libraries listed above, plus GNU binutils,
+tar and gzip. It checks staged sources for explicit `unsafe`, `extern`
+and `implemented_by` before compiling. It does not need Mathlib.
+Use the same toolchain, machine and release timestamp to compare two builds.
+
+```sh
+export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+lean_dir=$(cd SRC/LEAN && lean --print-prefix)
+work=$(mktemp -d)
+archive=baif-verify-lean-linux-x86_64.tar.gz
+sh SRC/packaging/linux/build.sh "$lean_dir" "$work" "$work/first"
+sh SRC/packaging/linux/build.sh "$lean_dir" "$work" "$work/second"
+cmp "$work/first/$archive" "$work/second/$archive"
+tar -xzf "$work/first/$archive" -C "$work"
+python3 SRC/TEST/test_cli.py --binary "$work/baif-verify-lean/baif-verify-lean"
+sha256sum "$work/first/$archive"
+```
+
+Before relying on a published build, verify the release certificate for
+the exact source commit, compare its eleven claims with the Challenge,
+and match the downloaded archive's SHA-256 to the signed release manifest.
+A local build and proof check alone cannot establish that association.
 
 ## Licence
 
