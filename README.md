@@ -18,6 +18,14 @@ system certificates. On Debian 12 the packages are `libc6`, `libgmp10`,
 `curl` and `ca-certificates`. Use tar and gzip to unpack the download.
 The only download target is Linux x86-64.
 
+Check the archive before you unpack it. Keep it in one directory with the
+checksum file published next to it. For a VeriApps release that file is
+`SHA256SUMS`: run `sha256sum -c --ignore-missing SHA256SUMS`. For a test
+package it is the `.sha256` file: run
+`sha256sum -c baif-verify-lean-linux-x86_64.tar.gz.sha256`. The line for
+the archive must say `OK`. Also compare its SHA-256 with the one on the
+page you downloaded from.
+
 ```sh
 tar -xzf baif-verify-lean-linux-x86_64.tar.gz
 cd baif-verify-lean
@@ -46,7 +54,14 @@ without credentials. The command does not follow redirects or use a proxy.
 
 The PDF stays on your device. The node can see your IP address and the
 transactions you ask about. Keep your evidence private. It contains the
-fingerprint and the secret value used to hide it on the chain.
+fingerprint and the secret value used to hide it on the chain. The command
+asks the node only for the chain ID, blocks, transaction receipts and the
+sender's transaction count. It never sends the PDF, its fingerprint or the
+secret value. No claim proves this. It follows from the code: the PDF is
+only hashed on your computer, and each request is built from the
+evidence's transactions and sender, block numbers and the node's earlier
+answers. The curl settings above are set by the input and output code,
+which no proof covers.
 
 * Use `--sha256` with the 64 hexadecimal digits of a fingerprint in place
   of `--pdf`. Omit both to check the record alone. Empty values such as

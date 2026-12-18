@@ -30,8 +30,9 @@ name of a value (`Checker/Types.lean`). A number is its minimal big-endian bytes
 is 0, and a field that starts with a zero byte is no number (`Rlp.natOf`).
 
 The first byte of the answer is the status:
-  0  success; the result follows. Selector 8: the 32 bytes of `Keccak.keccak256` (Keccak-256 by
-     test only, not by proof). Selector 9: nothing more when `Secp256k1.recover` gives nothing;
+  0  success; the result follows. Selector 8: the 32 bytes of `Keccak.keccak256` (proved equal to
+     Keccak-256 as the vendored FIPS 202 text defines it: `Requirements.keccak256_eq_fips202`).
+     Selector 9: nothing more when `Secp256k1.recover` gives nothing;
      otherwise the key's x and y, 32 bytes each, big-endian, then its address (20 bytes,
      `Secp256k1.address`, which hashes with `Keccak.keccak256`). Selector 10: the fields
      chainId, nonce, maxPriorityFeePerGas, maxFeePerGas, gas, to, value, data, accessList (its
