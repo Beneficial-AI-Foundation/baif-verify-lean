@@ -2,69 +2,59 @@ import SPEC.Checker.Guarantees
 
 namespace Checker.Guarantees
 
-/-- For every report the checker first reads the named evidence file and
-interprets those contents under its version 1 rules, and any PDF path or
-fingerprint argument contains text before the checker removes spaces from a
-fingerprint.
-After ordinary arguments with valid numbers, no conflicting document options and
-no earlier help or empty document value, an empty PDF or fingerprint option, with
-or without an equals sign, always gives a usage error, exit 2, no standard output
-and no file or network action.
-We trust file reads and, for confirmations, your chosen Ethereum computer's
-replies, SHA-256 and Keccak-256 fingerprints and ECDSA signature checks.
+/-- For every report, the checker's logic first reads the supplied contents
+of the named evidence file under its version 1 rules, and any selected PDF
+name or fingerprint entry is nonempty before any spaces are removed.
+An empty PDF name or fingerprint, with or without an equals sign, gives a
+usage error (code 2), no normal output and no file or network request,
+whatever follows.
+This error rule assumes ordinary earlier arguments with no separate value
+starting with a dash, any search counts written in 1 to 4,300 digits, no help
+request, no empty document option and no mixing of PDF and fingerprint options.
 -/
 theorem evidenceBytes : Specifications.evidenceBytes := sorry
 
-/-- If the checker accepts a PDF option and gives a report, the path contains text
-and the second step gets that file's fingerprint.
-The result is a mismatch exactly when this fingerprint differs from the one in the
-evidence, in which case the machine-readable result says mismatch and the exit
-code is 1.
-We rely on the file reader and SHA-256 for the PDF fingerprint, and on your chosen
-Ethereum computer's replies, Keccak-256 fingerprints and ECDSA signature checks
-for the blockchain result.
+/-- When the checker's logic accepts a PDF option and produces a report, its
+second request is for the fingerprint of the file at the nonempty path you gave.
+It reports a mismatch exactly when the fingerprint it receives differs from
+the one in the evidence, and then prepares a mismatch result with exit code 1.
+You rely on the file reader to supply the right fingerprint.
 -/
 theorem pdfMismatch : Specifications.pdfMismatch := sorry
 
-/-- When the checker accepts a fingerprint option in place of a PDF and gives
-a report, it has decoded the selected value (the last if repeated) as exactly
-32 bytes under its rules.
-The result is a mismatch exactly when those bytes differ from the fingerprint in
-the evidence.
-We rely on the program that passes your options and evidence to the checker and
-shows you its answer.
+/-- If you give a fingerprint instead of a PDF and the checker's logic
+accepts the options and produces a report, it has read the selected entry as a
+complete fingerprint (32 bytes).
+It reports a mismatch exactly when those bytes differ from the fingerprint
+in the evidence.
 -/
 theorem digestMismatch : Specifications.digestMismatch := sorry
 
-/-- For every confirmation, the fingerprint and secret in the evidence reproduce
-the value that hides the fingerprint, called the commitment.
-The reported identifier is the Keccak-256 fingerprint of a signed Ethereum
-transaction in the supported format (type 2) on the network named in the evidence
-and report, carrying the commitment and sending zero value from the stated sender
-to itself.
-We trust file and network handling, your chosen Ethereum computer's replies,
-SHA-256 and Keccak-256 fingerprints and ECDSA signature checks.
+/-- Whenever the checker's logic confirms a record, the fingerprint and secret
+in the evidence reproduce the commitment, the value that hides the fingerprint.
+The transaction identifier in the report is the fingerprint (Keccak-256) of a
+signed Ethereum transaction in the supported format (type 2) on the network
+named in both the evidence and the report.
+Under the checker's signature rules, the sender is the one named in the
+evidence and the transaction carries the commitment back to that same
+address with a transfer amount of zero.
 -/
 theorem confirmedTransaction : Specifications.confirmedTransaction := sorry
 
-/-- When the evidence is marked final and the report gives a valid blockchain
-result, the transaction identifier, block number and block identifier in the
-report match the evidence.
-The block time in the evidence includes a time zone offset and gives the same
-instant as the recorded time.
-We rely on the program that reads files and contacts your chosen Ethereum
-computer, that computer's answers, SHA-256 and Keccak-256 for fingerprints and
-ECDSA for checking signatures.
+/-- If the evidence is marked final and the checker's logic reports a valid
+blockchain result, the transaction identifier, block number and block identifier
+in the report agree with the evidence.
+The block time in the evidence includes a time zone offset and represents
+the same instant as the recorded time in the report.
 -/
 theorem finalEvidence : Specifications.finalEvidence := sorry
 
-/-- If you specify a signer file and the report gives a valid blockchain result,
-the checker read the file at the nonempty path it accepted.
-Under the checker's file rules, at least one start time for the stated sender on
-that network includes a time zone offset and is no later than the recorded time.
-We rely on that file, the program that reads files and contacts your chosen
-Ethereum computer, that computer's answers, SHA-256 and Keccak-256 for
-fingerprints and ECDSA for checking signatures.
+/-- If the checker accepts a signer file option and its logic reports a valid
+blockchain result, it received file contents for the nonempty path you gave.
+Under the checker's rules, the file lists at least one start time for the
+stated sender on that network that includes a time zone offset and falls
+at or before the recorded time.
+You must decide whether to trust that history.
 -/
 theorem signerHistory : Specifications.signerHistory := sorry
 

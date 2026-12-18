@@ -2,30 +2,32 @@ import SPEC.Checker.Guarantees
 
 namespace Checker.Guarantees
 
-/-- When the checker reports, exit code zero means exactly a confirmation, marked
-in the machine-readable result as a matching PDF, a matching fingerprint or no
-comparison (exactly when both document options were omitted).
-Confirmation requires ready final or early evidence, a matching value hiding the
-fingerprint, and a valid, final blockchain result with a recorded time.
-We trust the program's file, network and output handling, your chosen Ethereum
-computer's replies, SHA-256 and Keccak-256 fingerprints and ECDSA signature
-checks.
+/-- When the checker's logic produces a report, the exit code is zero exactly
+for a confirmation, and the prepared result identifies each confirmation as a
+matching PDF, a matching fingerprint or the record alone.
+The report omits the comparison exactly when you supplied neither a PDF nor a fingerprint.
+Confirmation requires final or early evidence marked ready, a match for the value
+that hides the fingerprint, and a valid, final result with a recorded time based
+on the replies supplied to the checker.
 -/
 theorem confirmation : Specifications.confirmation := sorry
 
-/-- For every report, converting the exit code to the 32-bit number prepared
-for the operating system gives zero exactly when the checker confirms the
-PDF, the fingerprint or the record alone.
-We rely on the part of the program that prints the result to return that code.
+/-- Converting a report's exit code to a 32-bit number for the operating
+system cannot turn a mismatch, error or pending result into a success.
+For every report, the checker's logic prepares zero for a confirmation and a
+nonzero number for any other outcome.
+This promise ends before the operating system receives the number.
 -/
 theorem plannedSuccess : Specifications.plannedSuccess := sorry
 
-/-- If the core check finishes with a report, the command logic returns that
-same report given the same options, file data, PDF fingerprint if supplied,
-time and replies after the program checks them for conflicts.
-This requires accepted options, successful file reads and decoding, valid evidence
-and signer inputs, and an allowed address whenever the checker asks a question.
-We rely on the rest of the program to supply those inputs and show the result.
+/-- If the main check finishes with a report, the checker's command logic
+returns it unchanged given the same options, file data, time, fingerprint
+if supplied and replies passed on after checking for conflicts.
+This requires accepted options, successful file reads, valid evidence and an
+allowed node address if questions are asked.
+Any requested PDF fingerprint must be supplied, any typed fingerprint must
+decode correctly and any signer file must contain readable data other than
+“null” from which the checker can read any required start dates.
 -/
 theorem reportDelivered : Specifications.reportDelivered := sorry
 

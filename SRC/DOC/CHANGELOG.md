@@ -8,7 +8,8 @@ Changes since [1809b98](https://github.com/Beneficial-AI-Foundation/baif-verify-
   does not decode to exactly 32 bytes. This gives exit 2 before reading
   signer history or contacting a provider. Previously malformed text
   gave exit 1, and a short or long byte string could reach the provider.
-  A valid fingerprint that differs from the evidence still gives a mismatch.
+  When the checker produces a report, a valid fingerprint that differs
+  from the evidence still gives a mismatch.
 * Use the decoded package kind and block number consistently, including
   early evidence that mixes camelCase and snake_case field names. This
   can restore a report in place of a refusal and adds previously missing

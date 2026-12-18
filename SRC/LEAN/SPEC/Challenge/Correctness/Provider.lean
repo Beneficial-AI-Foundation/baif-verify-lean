@@ -2,27 +2,23 @@ import SPEC.Checker.Guarantees
 
 namespace Checker.Guarantees
 
-/-- Any recorded time in a report is the reported block's time, with a valid,
-final blockchain result and no provisional time.
-In the last four replies, a successful receipt and the block agree on the
-transaction's position, and the finality checks before and after them both cover
-that block, with at most a one-block drop and matching identifiers at equal
-heights.
-We rely on the program that reads files and contacts your chosen Ethereum
-computer, that computer's answers, SHA-256 and Keccak-256 for fingerprints and
-ECDSA for checking signatures.
+/-- Whenever the checker's logic reports a recorded time, it uses the
+reported block's time, marks the result valid and final and gives no provisional time.
+Of the last four replies it uses, the second is a successful receipt and the
+third confirms the same transaction at the same position in the reported block.
+The first and last both give a final block number at least as high as that block's,
+with at most a one-block drop and matching identifiers if the number stays the same.
 -/
 theorem recordedTime : Specifications.recordedTime := sorry
 
-/-- For replies passed to the checker in a run with a report, a missing block
-gives a provider error and a missing receipt just after a finality check gives
-a provider error or “pruned” (a required receipt was missing).
-Malformed replies, failed requests, node errors, wrong block numbers or
-receipt identifiers and conflicts over blocks, receipts, positions or
-replacements caught by the history check stop questions immediately.
-All these cases leave the chain unavailable without a recorded time, yielding
-unavailable (exit 2) or mismatch (exit 1), assuming the program supplies
-the checked replies and history correctly.
+/-- In a run with a report, the checker's logic treats “no block” as a provider
+error and “no receipt” just after asking for the latest final block as a
+provider error or “pruned” (receipt missing).
+A reply that fails the format check stops further questions, as do these
+provider errors — failed requests, node errors, wrong block numbers or receipt
+identifiers and conflicts flagged against earlier replies.
+Given those checked replies, the chain is unavailable with no recorded time
+and the result is unavailable (code 2) or a fingerprint mismatch (code 1).
 -/
 theorem providerFailure : Specifications.providerFailure := sorry
 
