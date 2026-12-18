@@ -168,23 +168,6 @@ theorem txOfItem_itemOfTx_shape {f f' : TxFields} (h : txOfItem (itemOfTx f) = s
   · simp only [itemOfTx, txOfItem, natField, Rlp.natOf_natBytes, toField, hto, ↓reduceIte] at h
     simp at h
 
-theorem itemOfTx_depth (f : TxFields) : (itemOfTx f).depth ≤ 4 := by
-  have hkeys (ks : List (List UInt8)) : Rlp.Item.depthList (ks.map Rlp.Item.bytes) = 0 := by
-    induction ks with
-    | nil => simp [Rlp.Item.depthList]
-    | cons k ks ih => simp [Rlp.Item.depthList, Rlp.depth_bytes, ih]
-  have hal : (accessListItem f.accessList).depth ≤ 3 := by
-    rw [accessListItem_eq, Rlp.depth_list]
-    have : Rlp.Item.depthList (f.accessList.map (fun e =>
-        Rlp.Item.list [.bytes e.address, .list (e.storageKeys.map Rlp.Item.bytes)])) ≤ 2 := by
-      rw [Rlp.depthList_le_iff]
-      intro i hi
-      obtain ⟨e, -, rfl⟩ := List.mem_map.mp hi
-      simp [Rlp.depth_list, Rlp.depth_bytes, Rlp.Item.depthList, hkeys]
-    omega
-  simp only [itemOfTx, Rlp.depth_list, Rlp.Item.depthList, Rlp.depth_bytes]
-  omega
-
 /-! ## decodeTx, case by case -/
 
 theorem shape_of_decode {rest : List UInt8} {item : Rlp.Item} {f : TxFields}

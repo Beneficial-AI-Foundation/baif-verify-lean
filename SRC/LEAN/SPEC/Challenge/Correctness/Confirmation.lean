@@ -13,14 +13,16 @@ checks.
 -/
 theorem confirmation : Specifications.confirmation := sorry
 
-/-- For every report, the exit code prepared for your operating system is zero
-exactly when the checker confirms the PDF, the fingerprint or the record alone.
+/-- For every report, converting the exit code to the 32-bit number prepared
+for the operating system gives zero exactly when the checker confirms the
+PDF, the fingerprint or the record alone.
 We rely on the part of the program that prints the result to return that code.
 -/
 theorem plannedSuccess : Specifications.plannedSuccess := sorry
 
-/-- If the verification finishes with a report, the checker returns that same
-report for the same file contents, options, time and replies.
+/-- If the core check finishes with a report, the command logic returns that
+same report given the same options, file data, PDF fingerprint if supplied,
+time and replies after the program checks them for conflicts.
 This requires accepted options, successful file reads and decoding, valid evidence
 and signer inputs, and an allowed address whenever the checker asks a question.
 We rely on the rest of the program to supply those inputs and show the result.

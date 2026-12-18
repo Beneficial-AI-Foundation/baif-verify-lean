@@ -6,7 +6,7 @@ and asks one Ethereum node about the transaction and its block. You choose
 and trust that node. You can check a saved record without the website,
 a wallet or an account.
 
-A match is evidence that those exact bytes existed by the block time.
+A final PDF match is evidence that those exact bytes existed by the block time.
 It says nothing about authorship, priority, the file's creation time or
 the correctness of its contents. **Sepolia and other test network records
 are tests only.** Check the network yourself before relying on a date.
@@ -37,9 +37,10 @@ echo "$?"
 ```
 
 For Sepolia, try Tenderly next with `--rpc https://sepolia.gateway.tenderly.co`.
-If you see `unavailable` with `pruned`, the node returned no receipt during
-the final check. That reply alone cannot tell you whether it ever stored
-the receipt or why it is missing. Retry later or ask another trusted node.
+If you see `unavailable` with `pruned`, the node returned no receipt
+for a transaction found in a block during a search or for the transaction
+in the final check. That reply cannot tell you why the receipt is missing.
+Retry later or ask another trusted node.
 
 Replace the file names and use a provider on the network in the evidence.
 The node must accept Ethereum JSON-RPC
@@ -54,10 +55,12 @@ fingerprint and the secret value used to hide it on the chain.
   of `--pdf`. Omit both to check the record alone. Empty values such as
   `--pdf ""` or `--sha256=` give a usage error and exit 2 before the
   command reads a file or contacts a node. A later value cannot fix one.
-  The selected fingerprint must decode to 32 bytes. Uppercase and lowercase
+  If you repeat `--sha256` with nonempty values, only the last is decoded.
+  It must decode to 32 bytes. Uppercase and lowercase
   hexadecimal digits and spaces between complete byte pairs are accepted.
-  After reading the evidence JSON the command rejects malformed, short,
-  long or whitespace-only fingerprints with exit 2 before any node request.
+  After reading the evidence JSON the command rejects a malformed, short,
+  long or whitespace-only selection with exit 2 before reading any signer
+  history or asking the node.
 * Add `--signers signers.json` for a trusted copy of the network's signer
   history. This checks when the sender became active. It ignores retirement
   dates. An empty path or JSON `null` stops the check. The command cannot
@@ -69,7 +72,11 @@ fingerprint and the secret value used to hide it on the chain.
   `--search-ahead` from 0 to 7200 each. Large searches can take time
   and memory. The node may need to serve old receipts and full blocks.
   Early reports use the decoded fields, so `packageKind` and
-  `inclusion.block_number` can appear together.
+  `inclusion.block_number` can appear together. Use only one spelling per field.
+
+Use dates like `2024-01-01T00:00:00Z` or `2024-01-01T01:00:00+01:00`.
+Use an uppercase T and at most six fractional digits. For a final record
+the stated block time must include an offset or Z and match the node's time.
 
 ## Read the result
 
@@ -91,15 +98,21 @@ for `pdf_confirmed`. These codes apply when the command gives a report.
 Use `result.chain.recordedTime` for the date. A provisional time can
 change. `checkedAt` comes from your clock. An early evidence file can
 confirm later. A record backup cannot. Help, bad arguments, unreadable
-files and interrupted checks can exit without a JSON report.
+files and interrupted checks can exit without a JSON report. Help exits 0,
+usage errors exit 2 and file or evidence errors before a report exit 1.
+For a top-level object error, also check for empty or invalid field names.
 
 A failed request, a missing required block or a conflict detected in the
-node's answers makes the chain unavailable. A missing receipt during the
-final check alone gives `pruned`. During a search an attempt may have no
-receipt because it was replaced. The checker can keep looking. A pending
-match needs a receipt and block that agree on the transaction's position.
-A consistent final history can show a claim in the evidence is false.
-A node that lies consistently can mislead the checker.
+node's answers makes the chain unavailable. A missing receipt in the
+final check can give `pruned`. During a search an attempt may have no
+receipt because it was replaced. The checker can keep looking. If a full
+block search finds a matching transaction, it needs that receipt.
+
+Treat “this same file then verifies” as advice to retry with the same file.
+A pending result guarantees neither finality nor successful execution.
+A pending match needs a receipt and block that agree on the transaction's
+position. A consistent final history can show a claim in the evidence
+is false. A node that lies consistently can mislead the checker.
 
 ## What the proofs cover
 
@@ -155,9 +168,13 @@ The executable uses [CODE](SRC/LEAN/CODE) alone. The shared definitions and
 [eleven statements](SRC/LEAN/SPEC/Checker/Guarantees.lean) in `SPEC` import
 only implementation and specification modules. The corresponding
 [proofs](SRC/LEAN/PROOF/Guarantees.lean) and supporting lemmas live in
-`PROOF`. Only the separate Challenge declarations use `sorry`. They repeat
-the statements so an independent checker can compare them with the proofs.
-They are outside all three Lake libraries.
+`PROOF`. Only the separate Challenge declarations use `sorry`. They are
+outside all three Lake libraries. Each claim and its proof name the same
+property. To read a claim shown as `Specifications.x`, look up `def x` in
+`SRC/LEAN/SPEC/Checker/Guarantees.lean` at the certified commit. The local
+certifier's `report.json` also gives the expanded statement under
+`comparator.audit.statements` in the `notation_free` field. Expect warnings
+that the Challenge imports the shared definitions.
 
 With Git and elan installed, run the following from the repository root.
 The first build needs Lean 4.36.0, the pinned Mathlib dependencies and their
@@ -170,8 +187,9 @@ sh SRC/TEST/guard.sh
 python3 SRC/TEST/test_cli.py
 ```
 
-The proof check compares the statements in separate Lean processes and
-checks the axioms used by every proof. Expect placeholder warnings only
+The proof script compares each of the eleven claims and proofs with its
+shared property in separate Lean processes. It checks the axioms used by
+those eleven proofs. Expect placeholder warnings only
 when checking the Challenge. The [CLI tests](SRC/TEST/test_cli.py) use
 Python 3, curl, a [fixed fixture](SRC/TEST/fixture.json) and a local
 server. They exercise all ten outcomes without a live Ethereum node.

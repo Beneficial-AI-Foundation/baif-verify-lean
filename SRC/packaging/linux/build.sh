@@ -43,7 +43,10 @@ CHECKER_STAGE="$src" "$lean/bin/lean" SRC/packaging/linux/Guard.lean
     LD_BIND_NOW=1 "$dist/$app" --help > /dev/null
     readelf -d "$dist/$app" | grep -Fq 'Shared library: [libgmp.so.10]'
 )
-install -m 644 LICENSE README.md THIRD_PARTY_NOTICES.md "$dist/"
+install -m 644 LICENSE THIRD_PARTY_NOTICES.md "$dist/"
+# The download omits the source tree. Show paths in the matching source
+# checkout instead of creating local links to files absent from the archive.
+sed -E 's|\[([^]]+)\]\((SRC/[^)]+)\)|\1 (`\2`)|g' README.md > "$dist/README.md"
 install -m 644 notices/* "$dist/notices/"
 install -m 644 SRC/LEAN/PROOF/CheckerProofs/Fips202/LICENSE.txt "$dist/notices/SymCrypt-MIT.txt"
 tar --sort=name --format=gnu --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 \

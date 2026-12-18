@@ -32,6 +32,10 @@ MISSING = object()
 
 def answer(mode, method, params):
     """Serve the recorded transaction or a selected variation of its history."""
+    if mode == "replacement_no_receipt":
+        if method == "eth_getTransactionReceipt":
+            return None
+        mode = "replacement"
     tx_hash = REPLACEMENT["hash"] if mode == "replacement" else TX["hash"]
     if method == "eth_chainId":
         return hex(int(FINAL["network"]["chainId"]))
@@ -151,6 +155,7 @@ class Checker(unittest.TestCase):
         self.report(0, "digest_confirmed", "--sha256=" + DIGEST)
         self.report(0, "digest_confirmed", "--sha256", DIGEST.upper())
         self.report(0, "digest_confirmed", "--sha256", f" {DIGEST[:2]} {DIGEST[2:]} ")
+        self.report(0, "digest_confirmed", "--sha256=bad", "--sha256", DIGEST)
         self.report(1, "mismatch", "--sha256", "00" * 32)
         (self.folder / "sample.pdf").write_bytes(PDF + b"\n")
         self.report(1, "mismatch", "--pdf", "sample.pdf", mode="error")
@@ -175,10 +180,13 @@ class Checker(unittest.TestCase):
             with self.subTest(value=value):
                 message = self.rejected(2, "--sha256", "--sha256=" + value)
                 self.assertIn("usage:", message.lower())
+        self.rejected(2, "--sha256", "--sha256", DIGEST, "--sha256=00", "--signers", "missing.json")
+        self.rejected(1, "evidence_file", "--sha256=bad", evidence=MISSING)
 
     def test_local_errors(self):
         self.rejected(1, "Expected an evidence object at the top level.", evidence=None)
         self.rejected(1, "packageKind", evidence=dict(FINAL, finality=None))
+        self.rejected(1, "package_kind", evidence=dict(FINAL, package_kind="evidence"))
         self.rejected(2, "--signers", "--signers=")
         (self.folder / "null.json").write_text("null")
         self.rejected(2, "--signers", "--signers", "null.json")
@@ -213,6 +221,8 @@ class Checker(unittest.TestCase):
         inclusion["block_number"] = inclusion.pop("blockNumber")
         mixed = dict(EARLY, inclusion=inclusion)
         self.report(0, "confirmed_no_file", evidence=mixed)
+        self.report(1, "mismatch", "--sha256", "00" * 32, evidence=mixed)
+        self.report(2, "pending", evidence=mixed, mode="pending")
         mixed["package_kind"] = mixed.pop("packageKind")
         self.report(0, "confirmed_no_file", evidence=mixed)
         pending = self.invoke(evidence=mixed, mode="pending")
@@ -235,6 +245,8 @@ class Checker(unittest.TestCase):
         chain = self.report(0, "pdf_confirmed", *args, "1", evidence=prior, mode="replacement")
         self.assertEqual(chain["transactionHash"], REPLACEMENT["hash"])
         self.assertEqual(chain["blockNumber"], "10")
+        chain = self.report(2, "unavailable", *args, "1", evidence=prior, mode="replacement_no_receipt")
+        self.assertEqual(chain["reason"], "pruned")
 
 
 if __name__ == "__main__":

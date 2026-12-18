@@ -14,16 +14,15 @@ ECDSA for checking signatures.
 -/
 theorem recordedTime : Specifications.recordedTime := sorry
 
-/-- In a report, a missing block gives a provider error and a missing receipt just
-after a finality check gives a provider error or “pruned”.
-Replies that fail the checker's format rules stop questions immediately, as do
-provider errors for failed requests, errors from your chosen computer, wrong block
-numbers or receipt identifiers, and detected conflicts over blocks, receipts,
-positions or replacements.
-All leave the chain unavailable without a recorded time, yielding unavailable
-(exit 2) or mismatch (exit 1), assuming the program supplies accurate replies and
-history and, for confirmations, trusting your chosen Ethereum computer, SHA-256
-and Keccak-256 fingerprints and ECDSA signature checks.
+/-- For replies passed to the checker in a run with a report, a missing block
+gives a provider error and a missing receipt just after a finality check gives
+a provider error or “pruned” (a required receipt was missing).
+Malformed replies, failed requests, node errors, wrong block numbers or
+receipt identifiers and conflicts over blocks, receipts, positions or
+replacements caught by the history check stop questions immediately.
+All these cases leave the chain unavailable without a recorded time, yielding
+unavailable (exit 2) or mismatch (exit 1), assuming the program supplies
+the checked replies and history correctly.
 -/
 theorem providerFailure : Specifications.providerFailure := sorry
 

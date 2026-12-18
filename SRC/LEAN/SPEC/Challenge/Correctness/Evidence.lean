@@ -26,8 +26,9 @@ for the blockchain result.
 -/
 theorem pdfMismatch : Specifications.pdfMismatch := sorry
 
-/-- When you supply a fingerprint instead of a PDF and get a report, the checker
-has read your fingerprint text as exactly 32 bytes under its rules.
+/-- When the checker accepts a fingerprint option in place of a PDF and gives
+a report, it has decoded the selected value (the last if repeated) as exactly
+32 bytes under its rules.
 The result is a mismatch exactly when those bytes differ from the fingerprint in
 the evidence.
 We rely on the program that passes your options and evidence to the checker and
