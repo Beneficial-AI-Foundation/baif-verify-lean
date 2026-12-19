@@ -9,6 +9,7 @@ import hashlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import threading
@@ -236,6 +237,19 @@ class Checker(unittest.TestCase):
                 chain = self.report(2, "unavailable", mode=mode)
                 expected = "pruned" if mode == "no_receipt" else "provider_unreachable"
                 self.assertEqual(chain["reason"], expected)
+
+    def test_version(self):
+        source = (HERE.parent / "LEAN/CODE/Shell/Native.lean").read_text()
+        version = re.search(r'^def version : String := "([^"]+)"$', source, re.M).group(1)
+        lean = (HERE.parent / "LEAN/lean-toolchain").read_text().strip().rsplit(":v", 1)[1]
+        for option in ("--version", "-V"):
+            with self.subTest(option=option):
+                p = subprocess.run([BINARY, option], cwd=self.folder,
+                                   capture_output=True, text=True, timeout=15)
+                self.assertEqual(p.returncode, 0, p.stderr)
+                self.assertEqual(p.stdout, f"baif-verify-lean {version} (Lean {lean})\n")
+                self.assertEqual(p.stderr, "")
+        self.rejected(2, "unrecognized arguments: --version", "--version")
 
     def test_replacement(self):
         prior = dict(EARLY, inclusion=dict(EARLY["inclusion"], blockNumber="9",

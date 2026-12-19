@@ -38,8 +38,10 @@ cd baif-verify-lean
 ./baif-verify-lean --help
 ```
 
-Help uses the short name `baif-verify`. Run `./baif-verify-lean`. There is
-no `--version` option. Keep the download checksum to identify the build.
+Help uses the short name `baif-verify`. Run `./baif-verify-lean`.
+`./baif-verify-lean --version` prints the program's version and the Lean
+version it was built with. To identify the exact build, also keep the
+download checksum.
 Each run starts fresh. The command saves no settings or work. To uninstall,
 keep your files and remove the unpacked program directory.
 
@@ -110,6 +112,11 @@ evidence private. It contains both the fingerprint and the secret.
   and memory. The node may need to serve old receipts and full blocks.
   Early reports use the decoded fields, so `packageKind` and
   `inclusion.block_number` can appear together. Use only one spelling per field.
+* `--version` or `-V` must be the only argument. It prints the program's
+  name, its version and the Lean version, then exits 0. With other
+  arguments it is not recognized. The program's outer layer answers it
+  before the checker's logic runs, so no claim covers it. The help does
+  not list it.
 
 Use dates like `2024-01-01T00:00:00Z` or `2024-01-01T01:00:00+01:00`.
 Use an uppercase T and at most six fractional digits. For a final record
@@ -137,10 +144,11 @@ for `pdf_confirmed`. The table applies only when there is a report.
 For a confirmed PDF use `result.chain.recordedTime` for the date. A date
 alone can accompany a mismatch. A provisional time can change.
 `checkedAt`, when present, comes from your clock. An early evidence file can
-confirm later. A record backup cannot. Help, bad arguments, unreadable
-files and interrupted checks can exit without a JSON report. Help exits 0,
-usage errors (including an empty signer path or a `null` signer file)
-exit 2 and other file or evidence refusals before a report exit 1.
+confirm later. A record backup cannot. Help, `--version`, bad arguments,
+unreadable files and interrupted checks can exit without a JSON report.
+Help and `--version` exit 0, usage errors (including an empty signer path
+or a `null` signer file) exit 2 and other file or evidence refusals before
+a report exit 1.
 For a top-level object error, also check for empty or invalid field names.
 
 A failed request, a missing required block or a conflict detected in the
