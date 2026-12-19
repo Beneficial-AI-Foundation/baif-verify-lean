@@ -7,6 +7,14 @@ open Checker
 
 namespace Shell
 
+/-- The program's version. This is the only place it is written: change it here for a release. -/
+def version : String := "0.1.0"
+
+/-- What `--version` and `-V` print: the program's name, its version and the version of Lean
+whose runtime is built into it. -/
+def versionLine : String :=
+  "baif-verify-lean " ++ version ++ " (Lean " ++ Lean.versionString ++ ")\n"
+
 /-- Fixed curl flags. The URL and request body go through standard input. -/
 def curlFlags : Array String :=
   #["-q", "-sS", "--noproxy", "*", "--max-time", "20", "--max-filesize", "33554432",
@@ -28,6 +36,14 @@ def pathOf (path : List UInt8) : Option String :=
 
 /-- Connect the command loop to the system clock, local files, curl and output streams. -/
 def main (args : List String) : IO UInt32 := do
+  /- `--version` or `-V` as the only argument: print the version line and exit 0 before the
+  checker runs. Any other arguments go to the checker unchanged; it has neither option. -/
+  if args == ["--version"] || args == ["-V"] then
+    let out ← IO.getStdout
+    out.putStr versionLine
+    out.flush
+    return 0
+
   /- The moment now, in microseconds since 1970 (UTC), truncated. -/
   let nowMicros : IO Nat := do
     let t ← Std.Time.Timestamp.now

@@ -31,3 +31,7 @@ Changes since [1809b98](https://github.com/Beneficial-AI-Foundation/baif-verify-
 * Pin Lean and Mathlib 4.36.0, check explicit overrides and unsafe
   declarations during packaging, and add local proof and CLI regression
   checks. See the [build instructions](../../README.md#review-and-build).
+* Add `--version` and `-V`. Given as the only argument, either prints the
+  program's name, its version and the Lean version, and exits 0. The
+  version is written in one place, `SRC/LEAN/CODE/Shell/Native.lean`.
+  The help text is unchanged.
